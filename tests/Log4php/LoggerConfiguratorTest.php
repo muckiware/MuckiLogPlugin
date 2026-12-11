@@ -27,27 +27,42 @@
  */
 namespace MuckiLogPlugin\Log4php;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use MuckiLogPlugin\Log4php\configurators\LoggerConfiguratorDefault;
 use MuckiLogPlugin\Log4php\LoggerHierarchy;
 use MuckiLogPlugin\Log4php\LoggerLevel;
 
-/**
- *
- * @group configurators
- *
- */
- class LoggerConfiguratorTest extends TestCase
+#[Group('configurators')]
+class LoggerConfiguratorTest extends TestCase
  {
      const PHPUNIT_CONFIG_DIR = __DIR__.'/configs';
- 	/** Reset configuration after each test. */
+     private const INSUPPRESSIBLE_LEVELS = E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR | E_RECOVERABLE_ERROR;
+ 	/**
+ 	 * Reset configuration before each test.
+ 	 *
+ 	 * PHPUnit >= 10 no longer converts warnings to exceptions, so the
+ 	 * log4php configurator warnings (E_USER_WARNING) are converted here.
+ 	 * PHPUnit lowers error_reporting() while a test runs, so the "@" operator
+ 	 * is detected the same way PHPUnit's own ErrorHandler does it.
+ 	 */
  	public function setUp(): void
     {
  		Logger::resetConfiguration();
+        set_error_handler(
+            static function (int $errno, string $errstr, string $errfile, int $errline): bool {
+                if ((error_reporting() & ~self::INSUPPRESSIBLE_LEVELS) === 0) {
+                    return true;
+                }
+                throw new \ErrorException($errstr, 0, $errno, $errfile, $errline);
+            },
+            E_USER_WARNING
+        );
  	}
  	/** Reset configuration after each test. */
  	public function tearDown(): void
     {
+        restore_error_handler();
  		Logger::resetConfiguration();
  	}
  	

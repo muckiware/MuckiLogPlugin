@@ -26,11 +26,10 @@
 
 namespace MuckiLogPlugin\Log4php;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @group main
- */
+#[Group('main')]
 class LoggerTest extends TestCase
 {
 	private array $testConfig1 = array (

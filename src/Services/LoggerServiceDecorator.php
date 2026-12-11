@@ -12,8 +12,9 @@
  */
 namespace MuckiLogPlugin\Services;
 
-use http\Message;
+use Doctrine\DBAL\Exception as DBALException;
 use Psr\Log\LoggerInterface;
+use Psr\Log\LogLevel as PsrLogLevel;
 use Shopware\Core\Framework\Uuid\Uuid;
 
 use MuckiLogPlugin\Core\Defaults;
@@ -41,47 +42,62 @@ class LoggerServiceDecorator implements LoggerInterface
 
     public function emergency(mixed $message, array $context = array()): void
     {
-        $this->muckiLogger->logItem($this->getLoggerSetup(LogLevel::CRITICAL, $message, $context));
+        $this->logItem(LogLevel::CRITICAL, PsrLogLevel::EMERGENCY, $message, $context);
     }
 
     public function alert(mixed $message, array $context = array()): void
     {
-        $this->muckiLogger->logItem($this->getLoggerSetup(LogLevel::WARNING, $message, $context));
+        $this->logItem(LogLevel::WARNING, PsrLogLevel::ALERT, $message, $context);
     }
 
     public function critical(mixed $message, array $context = array()): void
     {
-        $this->muckiLogger->logItem($this->getLoggerSetup(LogLevel::CRITICAL, $message, $context));
+        $this->logItem(LogLevel::CRITICAL, PsrLogLevel::CRITICAL, $message, $context);
     }
 
     public function error(mixed $message, array $context = array()): void
     {
-        $this->muckiLogger->logItem($this->getLoggerSetup(LogLevel::ERROR, $message, $context));
+        $this->logItem(LogLevel::ERROR, PsrLogLevel::ERROR, $message, $context);
     }
 
     public function warning(mixed $message, array $context = array()): void
     {
-        $this->muckiLogger->logItem($this->getLoggerSetup(LogLevel::WARNING, $message, $context));
+        $this->logItem(LogLevel::WARNING, PsrLogLevel::WARNING, $message, $context);
     }
 
     public function notice(mixed $message, array $context = array()): void
     {
-        $this->muckiLogger->logItem($this->getLoggerSetup(LogLevel::INFO, $message, $context));
+        $this->logItem(LogLevel::INFO, PsrLogLevel::NOTICE, $message, $context);
     }
 
     public function info(mixed $message, array $context = array()): void
     {
-        $this->muckiLogger->logItem($this->getLoggerSetup(LogLevel::INFO, $message, $context));
+        $this->logItem(LogLevel::INFO, PsrLogLevel::INFO, $message, $context);
     }
 
     public function debug(mixed $message, array $context = array()): void
     {
-        $this->muckiLogger->logItem($this->getLoggerSetup(LogLevel::DEBUG, $message, $context));
+        $this->logItem(LogLevel::DEBUG, PsrLogLevel::DEBUG, $message, $context);
     }
 
     public function log($level, mixed $message, array $context=[]): void
     {
-        $this->muckiLogger->logItem($this->getLoggerSetup(LogLevel::DEBUG, $message, $context));
+        $this->logItem(LogLevel::DEBUG, $level, $message, $context);
+    }
+
+    /**
+     * Without a database, e.g. in `bin/ci` during a CI build, the plugin settings cannot be read
+     * from the system config. The log entry then goes to the original logger instead of breaking the caller.
+     *
+     * @param array<mixed> $context
+     */
+    private function logItem(LogLevel $logLevel, mixed $psrLevel, mixed $message, array $context): void
+    {
+        try {
+            $this->muckiLogger->logItem($this->getLoggerSetup($logLevel, $message, $context));
+        } catch (DBALException) {
+            $this->originalLoggerService->log($psrLevel, $message, $context);
+        }
     }
 
     public function getLoggerSetup(LogLevel $logLevel, mixed $message, array $context=[]): LoggerSetup

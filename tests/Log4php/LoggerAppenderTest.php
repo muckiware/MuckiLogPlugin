@@ -26,6 +26,7 @@
  */
 namespace MuckiLogPlugin\Log4php;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 use MuckiLogPlugin\Log4php\Appenders\LoggerAppenderEcho;
@@ -35,9 +36,7 @@ use MuckiLogPlugin\Log4php\LoggerLevel;
 use MuckiLogPlugin\Log4php\Logger;
 use MuckiLogPlugin\Log4php\Filters\LoggerFilterDenyAll;
 use MuckiLogPlugin\Log4php\Filters\LoggerFilterLevelMatch;
-/**
- * @group appenders
- */
+#[Group('appenders')]
 class LoggerAppenderTest extends TestCase
 {
 	public function testThreshold()
