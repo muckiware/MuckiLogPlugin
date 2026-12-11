@@ -4,16 +4,20 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.5.1
 
 ### Fixed
 
+- `assets:install` without a database (e.g. `php bin/ci asset:install` in a `shopware-cli project ci` build)
+  aborted with `SQLSTATE[HY000] [2002]` as soon as another extension logged something, for example
+  SwagPlatformSecurity 3.0.24 while publishing app assets. The logger decorator reads its settings from the
+  system config; when the database is not available, the entry now goes to the original Shopware logger instead.
 - Fatal error on Shopware 6.6.x and early 6.7.x: `StoreClientLoggingMiddleware` was incompatible with the
   older signature of Shopware's internal Store `MiddlewareInterface`. A compiler pass now registers the
   matching middleware for the installed Shopware version; on older versions the new
   `LegacyStoreClientLoggingMiddleware` logs Store-/FRW-API responses (requests are not visible there).
 
-## [2.6.0] - 2026-11-03
+## [2.5.0]
 
 ### Added
 
@@ -42,8 +46,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Shopware 6.6 compatibility is not verified by a test run.
 - On Shopware 6.6 (DBAL 3, no savepoints) a failing change log write inside a third-party outer transaction
   could mark that transaction rollback-only; normal core write paths are not affected.
-
-## [2.5.0] - 2026-09-29
 
 ### Added
 

@@ -27,15 +27,14 @@
  */
 namespace MuckiLogPlugin\Log4php\Appenders;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 use MuckiLogPlugin\Log4php\Logger;
 use MuckiLogPlugin\tests\Log4php\LoggerTestHelper;
 use MuckiLogPlugin\Log4php\layouts\LoggerLayoutSimple;
 
-/**
- * @group appenders
- */
+#[Group('appenders')]
 class LoggerAppenderRollingFileTest extends TestCase
 {
 	const WARNING_MASSAGE = 'WARNING - my messageXYZ';

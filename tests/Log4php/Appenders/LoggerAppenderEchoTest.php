@@ -27,15 +27,14 @@
  */
 namespace MuckiLogPlugin\Log4php\Appenders;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 use MuckiLogPlugin\Log4php\Logger;
 use MuckiLogPlugin\Log4php\LoggerLevel;
 use MuckiLogPlugin\Log4php\LoggerLoggingEvent;
 use MuckiLogPlugin\Log4php\layouts\LoggerLayoutSimple;
-/**
- * @group appenders
- */
+#[Group('appenders')]
 class LoggerAppenderEchoTest extends TestCase
 {
 	private array $config1 = array(
